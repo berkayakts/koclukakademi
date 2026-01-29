@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berkay Koçluk Akademi | Personal Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #05070a; color: #e2e8f0; overflow: hidden; }
+        .glass { background: rgba(15, 20, 30, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .sidebar-item.active { background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%); border-left: 4px solid #6366f1; color: white; }
+        .input-field { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; width: 100%; text-align: center; color: white; outline: none; }
+        .course-card { transition: 0.3s; cursor: pointer; border: 1px solid rgba(255,255,255,0.03); }
+        .course-card:hover { border-color: #6366f1; transform: translateY(-3px); }
+        .task-item { transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.05); }
+        .completed-text { text-decoration: line-through; color: #64748b; font-style: italic; }
+        .delete-btn { opacity: 0; transition: 0.3s; }
+        .glass:hover .delete-btn { opacity: 1; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate { animation: fadeIn 0.5s ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-black relative">
+        <div class="glass p-12 rounded-[3rem] w-full max-w-md text-center z-10 border-indigo-500/20">
+            <h1 class="text-3xl font-black mb-2 text-white italic uppercase tracking-tighter">BERKAY <span class="text-indigo-500">AKADEMİ</span></h1>
+            <p class="text-slate-500 mb-8 text-xs tracking-widest uppercase italic">Akademik Takip v3.5</p>
+            <input type="password" id="access-code" class="w-full bg-slate-900 border border-slate-700 p-5 rounded-2xl mb-6 text-center tracking-[0.4em] font-bold text-xl text-white outline-none" placeholder="ŞİFRE">
+            <button onclick="login()" class="w-full bg-indigo-600 py-5 rounded-2xl font-bold text-lg hover:bg-indigo-500 transition-all uppercase text-white">Giriş Yap</button>
+        </div>
+    </div>
+
+    <div id="main-panel" class="hidden flex h-screen animate">
+        <aside class="w-72 bg-[#080a0f] border-r border-white/5 flex flex-col p-6 overflow-y-auto text-white">
+            <div class="mb-10 px-4 text-center">
+                <div class="text-indigo-500 font-black text-xl italic uppercase tracking-tighter">Berkay Akademi</div>
+                <div id="student-display-name" class="text-white text-sm font-bold mt-2 uppercase">Öğrenci</div>
+            </div>
+            <nav class="flex-1 space-y-1">
+                <button onclick="showSection('dashboard', this)" class="sidebar-item active w-full flex items-center gap-4 p-4 rounded-xl font-semibold text-sm">🏠 Dashboard</button>
+                <button onclick="showSection('weekly-plan', this)" class="sidebar-item w-full flex items-center gap-4 p-4 rounded-xl font-semibold text-sm text-slate-400">📅 Haftalık Plan</button>
+                <button onclick="showSection('exams', this)" class="sidebar-item w-full flex items-center gap-4 p-4 rounded-xl font-semibold text-sm text-slate-400">📊 Deneme Analizi</button>
+                <button onclick="showSection('videos', this)" class="sidebar-item w-full flex items-center gap-4 p-4 rounded-xl font-semibold text-sm text-slate-400">🎥 Eğitim Akademisi</button>
+                <button onclick="showSection('chrono', this)" class="sidebar-item w-full flex items-center gap-4 p-4 rounded-xl font-semibold text-sm text-slate-400">⏱️ Kronometre</button>
+            </nav>
+            <button onclick="location.reload()" class="mt-8 text-slate-700 text-[10px] font-bold p-4 hover:text-red-500 uppercase tracking-widest text-white">Çıkış</button>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-12 bg-[#05070a]">
+            <section id="dashboard" class="space-y-8 section-content">
+                <div class="glass p-10 rounded-[3rem] border-l-8 border-indigo-600">
+                    <h3 class="text-indigo-400 text-xs font-black uppercase tracking-widest mb-2">⭐ Koç Mesajı</h3>
+                    <p id="dynamic-coach-note" class="text-xl font-medium text-white italic leading-relaxed"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-8">
+                    <div class="glass p-8 rounded-[2.5rem] text-center">
+                        <span class="text-slate-500 text-xs font-bold uppercase tracking-widest">TYT (Son 10 Ort.)</span>
+                        <span id="avg-tyt" class="text-6xl font-black block mt-2 text-white">0.0</span>
+                    </div>
+                    <div class="glass p-8 rounded-[2.5rem] text-center">
+                        <span class="text-slate-500 text-xs font-bold uppercase tracking-widest">AYT (Son 10 Ort.)</span>
+                        <span id="avg-ayt" class="text-6xl font-black block mt-2 text-indigo-500">0.0</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="weekly-plan" class="hidden space-y-8 section-content">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <h2 class="text-3xl font-black italic uppercase tracking-tighter text-white">Haftalık Görevler</h2>
+                        <p class="text-slate-500 text-xs mt-1 uppercase tracking-widest font-bold">Tamamladığın görevleri işaretle!</p>
+                    </div>
+                    <div id="plan-progress" class="text-indigo-500 font-black text-2xl italic">%0</div>
+                </div>
+                <div id="plan-list" class="space-y-4"></div>
+            </section>
+
+            <section id="exams" class="hidden space-y-6 section-content">
+                <div class="flex gap-4 p-1 bg-white/5 w-fit rounded-xl">
+                    <button onclick="toggleExamType('tyt')" id="tab-tyt" class="px-8 py-2 rounded-lg font-bold text-xs bg-indigo-600 text-white">TYT</button>
+                    <button onclick="toggleExamType('ayt')" id="tab-ayt" class="px-8 py-2 rounded-lg font-bold text-xs text-white">AYT</button>
+                </div>
+                <div id="exam-form" class="glass p-8 rounded-3xl grid grid-cols-4 gap-4">
+                    <input type="text" id="ex-name" class="input-field col-span-4" placeholder="Yayın / Deneme Adı">
+                    <div id="branch-inputs" class="col-span-4 grid grid-cols-3 md:grid-cols-6 gap-4"></div>
+                    <button onclick="saveNewExam()" class="col-span-4 bg-indigo-600 py-4 rounded-xl font-black uppercase text-xs tracking-widest text-white">Veriyi Arşivle</button>
+                </div>
+                <div id="exam-history" class="space-y-3 mt-8"></div>
+            </section>
+
+            <section id="videos" class="hidden section-content text-white">
+                <div id="edu-main">
+                    <h2 class="text-3xl font-black italic mb-8 uppercase text-white">Eğitim Portalı</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="subject-grid"></div>
+                </div>
+                
+                <div id="level-selection" class="hidden glass p-10 rounded-[3rem] text-center space-y-8">
+                    <button onclick="closeLevels()" class="text-[10px] font-black uppercase text-indigo-400">← GERİ DÖN</button>
+                    <h3 id="active-subject" class="text-4xl font-black italic">DERS ADI</h3>
+                    
+                    <div id="math-levels" class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto hidden">
+                        <a id="link-easy" target="_blank" class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-indigo-600 transition-all font-bold">KOLAY SEVİYE</a>
+                        <a id="link-med" target="_blank" class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-indigo-600 transition-all font-bold">ORTA SEVİYE</a>
+                        <a id="link-hard" target="_blank" class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-indigo-600 transition-all font-bold">ZOR SEVİYE</a>
+                    </div>
+                    
+                    <div id="science-teachers" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto hidden">
+                        <a id="link-teacher1" target="_blank" class="p-10 rounded-2xl bg-white/5 border border-indigo-500/30 hover:bg-indigo-600 transition-all font-bold text-xl uppercase italic">1. Alternatif Hoca</a>
+                        <a id="link-teacher2" target="_blank" class="p-10 rounded-2xl bg-white/5 border border-indigo-500/30 hover:bg-indigo-600 transition-all font-bold text-xl uppercase italic">2. Alternatif Hoca</a>
+                    </div>
+                    
+                    <div id="verbal-level" class="hidden max-w-md mx-auto">
+                        <a id="link-pdf" target="_blank" class="block p-10 rounded-2xl bg-indigo-600 hover:bg-indigo-500 transition-all font-black text-xl">📄 KONU ÖZETİ PDF</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="chrono" class="hidden flex flex-col items-center justify-center min-h-[50vh] space-y-10 section-content">
+                <div id="display" class="text-[8rem] md:text-[10rem] font-black font-mono text-white tracking-tighter">00:00:00</div>
+                <div class="flex gap-4">
+                    <button onclick="timerStart()" id="t-start" class="bg-indigo-600 px-10 py-4 rounded-2xl font-black uppercase text-xs text-white">Başlat</button>
+                    <button onclick="timerStop()" class="bg-white/5 px-10 py-4 rounded-2xl font-black uppercase text-xs border border-white/10 text-white">Durdur</button>
+                    <button onclick="timerReset()" class="bg-white/5 px-10 py-4 rounded-2xl font-black uppercase text-xs border border-white/10 text-white">Sıfırla</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const students = {
+            "BERAY2026": {
+                name: "Beray Aktaş",
+                note: "Fen dersleri için en iyi hoca alternatiflerini ekledim, sana en uygun olanla devam et!",
+                plan: ["TYT Matematik: İlk 12 Konu Tekrarı", "Fizik: Optik Soru Çözümü", "TYT Tarih: PDF Oku", "Haftalık 2 TYT Denemesi"]
+            }
+        };
+
+        const eduData = [
+            // MATEMATİKLER (Seviye Odaklı)
+            { n: "TYT Matematik", i: "📐", type: "math", e: "https://youtube.com/playlist?list=PLVoSZ0D0CB3oqLwG6l_p6CceuLyagc5yM", m: "https://youtube.com/playlist?list=PLxSXQclq3muD0--rArSoslBCR0hqWa0MQ", h: "https://youtube.com/playlist?list=PLyiXTl2rW_wrvZYVh9-A5pHeVhF4xdeO4" },
+            { n: "AYT Matematik", i: "🧮", type: "math", e: "https://youtube.com/playlist?list=PL2wqvRc1FjTn_i1eksAcSZWDXibZsUrOx", m: "https://youtube.com/playlist?list=PLxSXQclq3muCMAuYR8gEvoyhm4IJkZoq9", h: "https://youtube.com/playlist?list=PLyiXTl2rW_wrZGIFdO99RnVKVUjhrtPyK" },
+            
+            // FENLER (Hoca Odaklı)
+            { n: "TYT Fizik", i: "⚛️", type: "sci", h1: "https://youtube.com/playlist?list=PLhhV4F6NB0-uEPdZncMf_qb0tSKyBM-Lf&si=7mZVk4nOo_Bx3OVe", h2: "https://youtube.com/playlist?list=PLjMK0Mww73Cc4v8HI329cVSd7U4cMAEVZ&si=MeGos5mxjt2FyQVh" },
+            { n: "AYT Fizik", i: "🚀", type: "sci", h1: "https://youtube.com/playlist?list=PLhhV4F6NB0-tU__PwCFhnaK-Gg_I3JG_4&si=EE8uHsw0_Oo-bxdK", h2: "https://youtube.com/playlist?list=PLjMK0Mww73CfgK0QbkoraX2iJEMNamOP5&si=3yd9rFbBRed9l5hj" },
+            { n: "TYT Kimya", i: "🧪", type: "sci", h1: "https://youtube.com/playlist?list=PL5kIOunpmSBNBWMQWLo0vjOZcNx5I_L7p&si=xiYWRfdvpxn7fD0E", h2: "https://youtube.com/playlist?list=PLBals97P4r_ZfnhNcNTUhF36t17ynwZho&si=l46pPdP07E8FyWGS" },
+            { n: "AYT Kimya", i: "⚗️", type: "sci", h1: "https://youtube.com/playlist?list=PL5kIOunpmSBOaWNDVqqwfRoEyfl9Vp7RC&si=n3PCLHYjKxmZ6oXM", h2: "https://youtube.com/playlist?list=PLB0hn7Hw33ss5-gD7SwIcCaN8iyIEk2oK&si=jIs4B6AG6BWIR2Fl" },
+            { n: "TYT Biyoloji", i: "🧬", type: "sci", h1: "https://youtube.com/playlist?list=PLqLwBmByktJWEP58XKgI5LE1BeMTOkhjJ&si=OrI8foeWWSLCDYBU", h2: "https://youtube.com/playlist?list=PL87vBAl7SzvzqiYcuIxz7ptFykyE2qYS_&si=QyDZUcVR_UwdNzL_" },
+            { n: "AYT Biyoloji", i: "🌿", type: "sci", h1: "https://youtube.com/playlist?list=PLqLwBmByktJXYLOn2HhcXWpIH0fuIa_pk&si=2PptNgTR-deYp_07", h2: "https://youtube.com/playlist?list=PL87vBAl7Szvwq_wAtJgLdw7sVMFo9KIca&si=t6WjopgvkA41iml4" },
+            
+            // SÖZELLER (PDF Odaklı)
+            { n: "TYT Tarih", i: "🏛️", type: "ver", pdf: "https://drive.google.com/file/d/1Z2CixhAJCX8jXLPZGNNMj-YvtT4M7oH1/view?usp=sharing" },
+            { n: "TYT Coğrafya", i: "🌍", type: "ver", pdf: "https://drive.google.com/file/d/1u2E96qta8_HffNwmLzGOp7PS3DgO0krd/view?usp=sharing" },
+            { n: "TYT Felsefe", i: "🧠", type: "ver", pdf: "https://drive.google.com/file/d/11y8Ko9NvEMk3H-FWeN-JDGSXGF43sn6q/view?usp=sharing" },
+            { n: "TYT Din", i: "🌙", type: "ver", pdf: "https://drive.google.com/file/d/1pe1XNfQspHmiyBtVm11yMIGIQsjAwE6D/view?usp=sharing" }
+        ];
+
+        let currentKey = "";
+        let db = { tyt: [], ayt: [], tasks: [] };
+
+        function login() {
+            const code = document.getElementById('access-code').value.toUpperCase();
+            if (students[code]) {
+                currentKey = code;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-panel').style.display = 'flex';
+                const saved = localStorage.getItem('db_' + code);
+                if(saved) db = JSON.parse(saved);
+                init();
+            } else { alert("Şifre Yanlış!"); }
+        }
+
+        function init() {
+            const s = students[currentKey];
+            document.getElementById('student-display-name').innerText = s.name;
+            document.getElementById('dynamic-coach-note').innerText = s.note;
+            renderPlan();
+            renderEdu();
+            updateStats();
+            renderHistory();
+            toggleExamType('tyt');
+        }
+
+        function renderEdu() {
+            document.getElementById('subject-grid').innerHTML = eduData.map((d, i) => `
+                <div class="course-card glass p-6 rounded-[1.5rem] text-center" onclick="openEdu(${i})">
+                    <div class="text-3xl mb-2">${d.i}</div>
+                    <div class="font-bold text-xs uppercase">${d.n}</div>
+                </div>
+            `).join('');
+        }
+
+        function openEdu(i) {
+            const d = eduData[i];
+            document.getElementById('edu-main').classList.add('hidden');
+            document.getElementById('level-selection').classList.remove('hidden');
+            document.getElementById('active-subject').innerText = d.n;
+            
+            // Bölümleri sıfırla
+            document.getElementById('math-levels').classList.add('hidden');
+            document.getElementById('science-teachers').classList.add('hidden');
+            document.getElementById('verbal-level').classList.add('hidden');
+
+            if(d.type === 'math') {
+                document.getElementById('math-levels').classList.remove('hidden');
+                document.getElementById('link-easy').href = d.e; 
+                document.getElementById('link-med').href = d.m; 
+                document.getElementById('link-hard').href = d.h;
+            } else if(d.type === 'sci') {
+                document.getElementById('science-teachers').classList.remove('hidden');
+                document.getElementById('link-teacher1').href = d.h1;
+                document.getElementById('link-teacher2').href = d.h2;
+            } else if(d.type === 'ver') {
+                document.getElementById('verbal-level').classList.remove('hidden');
+                document.getElementById('link-pdf').href = d.pdf;
+            }
+        }
+
+        function closeLevels() { 
+            document.getElementById('edu-main').classList.remove('hidden'); 
+            document.getElementById('level-selection').classList.add('hidden'); 
+        }
+
+        // --- DİĞER STANDART FONKSİYONLAR ---
+        function renderPlan() {
+            const plan = students[currentKey].plan;
+            const completedCount = db.tasks ? db.tasks.length : 0;
+            const percentage = plan.length ? Math.round((completedCount / plan.length) * 100) : 0;
+            document.getElementById('plan-progress').innerText = `%${percentage}`;
+            document.getElementById('plan-list').innerHTML = plan.map((task, i) => {
+                const isDone = db.tasks?.includes(i);
+                return `
+                    <div class="task-item glass p-6 rounded-2xl flex items-center justify-between group cursor-pointer" onclick="toggleTask(${i})">
+                        <div class="flex items-center gap-4">
+                            <input type="checkbox" ${isDone ? 'checked' : ''} class="w-6 h-6 accent-indigo-600">
+                            <span class="font-bold text-sm ${isDone ? 'completed-text' : 'text-white'}">${task}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function toggleTask(i) {
+            if(!db.tasks) db.tasks = [];
+            db.tasks.includes(i) ? db.tasks = db.tasks.filter(x => x !== i) : db.tasks.push(i);
+            save(); renderPlan();
+        }
+
+        function toggleExamType(t) {
+            activeType = t;
+            const br = t === 'tyt' ? ['Tr', 'Sos', 'Mat', 'Fiz', 'Kim', 'Bio'] : ['Mat', 'Fiz', 'Kim', 'Bio'];
+            document.getElementById('branch-inputs').innerHTML = br.map(b => `<div><label class="text-[8px] uppercase block mb-1 text-center text-slate-400">${b}</label><input type="number" step="0.25" class="input-field w-full" placeholder="0"></div>`).join('');
+        }
+
+        function saveNewExam() {
+            const name = document.getElementById('ex-name').value;
+            if(!name) return;
+            let total = 0;
+            document.querySelectorAll('#branch-inputs input').forEach(i => total += (parseFloat(i.value) || 0));
+            db[activeType].push({ id: Date.now(), name, total, date: new Date().toLocaleDateString() });
+            save(); updateStats(); renderHistory();
+            document.getElementById('ex-name').value = "";
+        }
+
+        function updateStats() {
+            const avg = (list) => {
+                if(!list || !list.length) return "0.00";
+                const last10 = list.slice(-10);
+                return (last10.reduce((a,b)=>a+b.total,0)/last10.length).toFixed(2);
+            };
+            document.getElementById('avg-tyt').innerText = avg(db.tyt);
+            document.getElementById('avg-ayt').innerText = avg(db.ayt);
+        }
+
+        function renderHistory() {
+            const all = [...(db.tyt||[]).map(x=>({...x, t:'tyt'})), ...(db.ayt||[]).map(x=>({...x, t:'ayt'}))].sort((a,b)=>b.id-a.id);
+            document.getElementById('exam-history').innerHTML = all.map(x => `
+                <div class="glass p-4 rounded-xl flex justify-between items-center text-white border-l-4 ${x.t==='tyt'?'border-blue-500':'border-indigo-500'}">
+                    <span class="text-xs font-bold uppercase">${x.t.toUpperCase()} | ${x.name}</span>
+                    <span class="font-black">${x.total} NET</span>
+                </div>
+            `).join('');
+        }
+
+        let t = 0, interval;
+        function timerStart() { if(interval) return; interval = setInterval(()=>{t+=1000; let h=Math.floor(t/3600000), m=Math.floor((t%3600000)/60000), s=Math.floor((t%60000)/1000); document.getElementById('display').innerText=`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`}, 1000); }
+        function timerStop() { clearInterval(interval); interval = null; }
+        function timerReset() { timerStop(); t=0; document.getElementById('display').innerText="00:00:00"; }
+        function save() { localStorage.setItem('db_' + currentKey, JSON.stringify(db)); }
+        function showSection(id, btn) {
+            document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
